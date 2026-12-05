@@ -2,8 +2,8 @@
  * 編集ロック中の widget(仕様書 11.1・11.2・11.3、18 章「編集ロック」)。
  *
  * ほかの利用者のロックは、lock の API(`POST /_emdash/api/content/<collection>/<ID>/lock`)を `page.route` で差し替えて
- * 再現する(docs/emdash-plugin-field-widget.md の 2 章)。ダイアログ「This entry is open somewhere else」で
- * 「Open read-only」を選ぶと、EmDash はフィールドを `<fieldset disabled>` で包む。
+ * 再現する(docs/emdash-plugin-field-widget.md の 2 章)。ダイアログ「このコンテンツはほかの場所で開かれています」で
+ * 「閲覧のみで開く」を選ぶと、EmDash はフィールドを `<fieldset disabled>` で包む。
  */
 
 import type { Locator, Page } from "@playwright/test";
@@ -31,11 +31,13 @@ async function lockedByAnotherUser(page: Page): Promise<void> {
 	);
 }
 
-/** ロックのダイアログで「Open read-only」を選ぶ */
+/** ロックのダイアログで「閲覧のみで開く」を選ぶ */
 async function openReadOnly(page: Page): Promise<void> {
-	const dialog = page.getByRole("alertdialog", { name: "This entry is open somewhere else" });
+	const dialog = page.getByRole("alertdialog", {
+		name: "このコンテンツはほかの場所で開かれています",
+	});
 	await expect(dialog).toBeVisible();
-	await dialog.getByRole("button", { name: "Open read-only" }).click();
+	await dialog.getByRole("button", { name: "閲覧のみで開く" }).click();
 	await expect(dialog).toHaveCount(0);
 }
 
@@ -73,7 +75,7 @@ test.describe("編集ロック中の widget", () => {
 
 		// EmDash は、フィールドの並びを <fieldset disabled> で包む。widget の根の fieldset も :disabled に当たる
 		// (Playwright の toBeDisabled は fieldset を対象にしないので、:disabled を直接見る)
-		await expect(page.getByText("Read-only", { exact: true })).toBeVisible();
+		await expect(page.getByText("閲覧のみ", { exact: true })).toBeVisible();
 		const coverField = coverWidget(page);
 		expect(await coverField.root.evaluate((element) => element.matches(":disabled"))).toBe(true);
 		for (const control of [

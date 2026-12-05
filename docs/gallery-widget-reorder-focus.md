@@ -22,6 +22,9 @@ updated: 2026-09-24
 
 # ギャラリーの widget の並べ替え・フォーカス・処理中の保存(EmDash 0.39.1 の管理画面で確かめた)
 
+> [!warning] EmDash 1.7.0 での変化(2026-12-05)
+> 4 章の「処理中に Save を押すと、あとから足した画像がフォームから外れる」は、1.7.0 の既存の投稿では起きない(画像はフォームに残り、自動保存で保存される)。新規作成の最初の保存で widget が作り直されるのは同じ([[emdash-admin-save-flow]])。
+
 > [!summary] 要点
 > - 並べ替えは、HTML の Drag and Drop(つまみと縮小画像をつかむ)と ↑↓ ボタンで行う。ドラッグは独自の種類(`application/x-base64-image-gallery-item`)を `setData` し、この widget の中で始まったドラッグ(ref)だけを受け付ける。ファイルのドラッグ・ほかのギャラリーの行は受け付けない。根拠: 実測のみ(Chromium 153・Firefox 155)
 > - 縮小画像の包みに `pointer-events: none` を付けると、ドラッグはつまみの `div` から始まり、運ぶ種類は `setData` したものだけになる(`Files`・`text/uri-list` は無い)。根拠: 実測のみ

@@ -12,10 +12,13 @@ source_task: "[[T01-scaffold]]"
 related_tasks:
   - "[[T01-2-emdash-0-39]]"
 created: 2026-09-23
-updated: 2026-09-24
+updated: 2026-12-05
 ---
 
 # EmDash に合わせた依存パッケージの版
+
+> [!warning] v0.2.0 で EmDash 1.7.0 に上げた(2026-12-05)
+> `emdash` / `@emdash-cms/admin` / `@emdash-cms/cloudflare` は `1.7.0`(peer は `^1.7.0`)、`@cloudflare/kumo` は `2.19.0`(`@emdash-cms/admin` 1.7.0 の依存と同じ。peer も `2.19.0`)、`zod` は `^4.6.7`(`emdash` 1.7.0 の依存と同じ。ロックは 4.6.7 の 1 つ)。1.7.0 は公開から 3 日たっていたので、`min-release-age` の例外は要らなかった。以下は、v0.1.0(0.39.1)のときの記録。結果は [[emdash-admin-save-flow]]、タスクは [[T35-emdash-1-7|T35]]。
 
 > [!summary] 要点
 > - `emdash` と `@emdash-cms/admin` は devDependencies で `0.39.1` に固定し、peer は `^0.39.0`(`>=0.39.0 <0.40.0`)にした。

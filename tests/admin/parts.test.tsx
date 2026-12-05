@@ -1155,20 +1155,24 @@ describe("UploadNotices", () => {
 // その CSS にあることを確かめる(確かめ方は tests/admin/admin-css.ts。そのテストは admin-css.test.ts)。
 
 describe("管理画面の CSS", () => {
-	it("枠の色は、層(@layer)の外の `*` の規則が決める(ドラッグ中の枠の色を style で付ける理由)", () => {
+	it("枠の色の `*` の規則は @layer base の中にある(EmDash 1.7.0。ドラッグ中の枠の色は、style で付けたままにしている)", () => {
+		// 0.39.1 では、この規則は層の外にあり、`@layer utilities` の枠の色のクラスより強かった。
+		// 1.7.0 では `@layer base` の中にあり、後ろの層のクラスが勝つ(docs/emdash-admin-plugin-ui-styling.md)。
 		const rule = "*{border-color:var(--color-kumo-line)}";
 		const at = ADMIN_CSS.indexOf(rule);
 		expect(at).toBeGreaterThan(-1);
-		// 規則の前で波括弧が閉じきっている = どの @layer の中でもない
+		// 規則の前で開いたままの波括弧は 1 つ(`@layer base{`)
+		const base = ADMIN_CSS.lastIndexOf("@layer base{", at);
+		expect(base).toBeGreaterThan(-1);
 		let depth = 0;
-		for (const char of ADMIN_CSS.slice(0, at)) {
+		for (const char of ADMIN_CSS.slice(base, at)) {
 			if (char === "{") depth += 1;
 			else if (char === "}") depth -= 1;
 		}
-		expect(depth).toBe(0);
-		// クラスの規則は @layer utilities の中にあり、層の外の規則に負ける
-		const utilities = ADMIN_CSS.indexOf("@layer utilities{");
-		expect(utilities).toBeGreaterThan(-1);
+		expect(depth).toBe(1);
+		// クラスの規則は、そのあとの @layer utilities の中にある
+		const utilities = ADMIN_CSS.indexOf("@layer utilities{", at);
+		expect(utilities).toBeGreaterThan(at);
 		expect(ADMIN_CSS.indexOf(".border-kumo-brand{", utilities)).toBeGreaterThan(utilities);
 	});
 

@@ -18,6 +18,9 @@ updated: 2026-09-24
 
 # EmDash 0.39.1 の管理画面で、プラグインの部品に Kumo と CSS のクラスを使うときの注意
 
+> [!warning] EmDash 1.7.0 での変化(2026-12-05)
+> 1.7.0 の管理画面の CSS では、`* { border-color: var(--color-kumo-line) }` が `@layer base` の中に移り、枠の色のクラスが当たるようになった(CSS の中身で確かめた。ブラウザでの表示は見ていない)。ドラッグ中の枠の色は style のままにしている。以下の「層の外」の説明は 0.39.1 のもの([[emdash-admin-save-flow]])。
+
 > [!summary] 要点
 > - 管理画面の CSS は、`@emdash-cms/admin` がビルド済みで配る 1 枚(`dist/styles.css`)。Tailwind が読むのは管理画面自身と Kumo の dist だけで、**プラグインのファイルは読まない**。プラグインが付けた Tailwind のクラスは、その CSS にたまたまあるものだけが当たる。
 > - 管理画面の CSS は、層(`@layer`)の外に `* { border-color: var(--color-kumo-line) }` を持つ。層の外の規則は `@layer utilities` のクラスより常に強いので、**`border-kumo-brand` などの枠の色のクラスは当たらない**(EmDash 自身のドロップ先の、ドラッグ中の青い枠も出ていない)。枠の色は style で付ける。

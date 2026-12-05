@@ -85,9 +85,12 @@ export function galleryWidget(page: Page) {
 	};
 }
 
-/** 「保存」のボタン(保存したあとは「保存済み」になり、押せない) */
+/**
+ * 保存のボタン。EmDash 1.7.0 では、新規作成の画面では「下書きを保存」、既存の投稿では「保存」。
+ * 既存の投稿では、保存するものがあるあいだだけ出る(保存が終わると消える。docs/emdash-admin-save-flow.md)。
+ */
 export function saveButton(page: Page): Locator {
-	return page.getByRole("button", { name: "保存", exact: true });
+	return page.getByRole("button", { name: /^(保存|下書きを保存)$/ });
 }
 
 /** 投稿の手動の保存の要求か(自動保存は `skipRevision` を送る。docs/gallery-widget-reorder-focus.md の 4 章) */
@@ -100,6 +103,9 @@ export function isManualSave(request: Request): boolean {
 	return body?.skipRevision === undefined;
 }
 
+/** 編集画面の公開のボタンの名前(EmDash 1.7.0 の日本語訳) */
+const PUBLISH_LABEL = /^(今すぐ公開|変更を公開)$/;
+
 /** 「保存」を押し、手動の保存の応答を待つ */
 export async function clickSave(page: Page): Promise<Response> {
 	const [response] = await Promise.all([
@@ -109,17 +115,20 @@ export async function clickSave(page: Page): Promise<Response> {
 	return response;
 }
 
-/** 編集画面の「Publish now」で公開する(確認のダイアログ「Publish now?」でもう一度押す)。公開の応答を返す */
+/**
+ * 編集画面の「今すぐ公開」(下書きの変更があれば「変更を公開」)で公開する。確認のダイアログでもう一度押す。
+ * 公開の応答を返す
+ */
 export async function publishFromEditor(page: Page, entryId: string): Promise<Response> {
 	const published = page.waitForResponse(
 		(response) =>
 			response.request().method() === "POST" &&
 			new URL(response.url()).pathname === `/_emdash/api/content/posts/${entryId}/publish`,
 	);
-	await page.getByRole("button", { name: "Publish now", exact: true }).click();
+	await page.getByRole("button", { name: PUBLISH_LABEL }).click();
 	await page
-		.getByRole("dialog", { name: "Publish now?" })
-		.getByRole("button", { name: "Publish now", exact: true })
+		.getByRole("dialog", { name: /公開しますか/ })
+		.getByRole("button", { name: PUBLISH_LABEL })
 		.click();
 	return published;
 }
