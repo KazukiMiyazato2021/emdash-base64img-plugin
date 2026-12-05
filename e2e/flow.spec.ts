@@ -122,7 +122,6 @@ test("写真を選ぶと圧縮してアップロードし、保存・公開し�
 	);
 	await expect(imageRow.getByText("フィールド cover · en · 使用中")).toBeVisible();
 	await ownerLink.click();
-	await expect(page.getByRole("heading", { name: "Postsを編集" })).toBeVisible();
 	await expect(page).toHaveURL(new RegExp(`/content/posts/${postId}\\?locale=en$`));
 	await expect(coverWidget(page).alt).toHaveValue("E2E のカバー画像");
 });

@@ -68,9 +68,10 @@ const messages = defineMessages({
 const ZONE_CLASS = "rounded-xl border-2 border-dashed bg-kumo-control";
 const ZONE_DRAGGING_CLASS = "rounded-xl border-2 border-dashed bg-kumo-tint";
 /**
- * ドラッグ中の枠の色。管理画面の CSS は、層(`@layer`)の外に `* { border-color: var(--color-kumo-line) }` を持ち、
- * `@layer utilities` の `border-kumo-brand` より常に強い(`references/emdash/packages/admin/src/styles.css:83-85`)。
- * そのため、クラスではなく style で付ける。
+ * ドラッグ中の枠の色。クラス(`border-kumo-brand`)ではなく style で付ける。
+ * EmDash 0.39.1 の管理画面の CSS は、層(`@layer`)の外に `* { border-color: var(--color-kumo-line) }` を持ち、
+ * `@layer utilities` のクラスより常に強かった。1.7.0 ではこの規則が `@layer base` の中に移り、クラスでも色が付くが、
+ * style はどちらでも同じ結果になるので、そのままにしている(docs/emdash-admin-plugin-ui-styling.md)。
  */
 const ZONE_DRAGGING_STYLE = { borderColor: "var(--color-kumo-brand)" } as const;
 const ZONE_BUTTON_CLASS =

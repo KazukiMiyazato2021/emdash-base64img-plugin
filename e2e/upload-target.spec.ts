@@ -104,18 +104,21 @@ test("ダッシュボードの「最近の更新」から開いた編集: ?local
 	api,
 	token,
 }) => {
-	const title = `E2E target dashboard ${token}`;
-	const post = await api.createPost({ title, slug: `e2e-target-dashboard-${token}` });
-	const recent = page.getByRole("main").getByRole("link", { name: title });
 	// 「最近の更新」は、画像のエントリも含めて新しい順に 10 件。並列に動くほかのテストの更新で押し出されるので、
-	// 投稿を更新し直してから読み込み直す
+	// 載るまで、新しい投稿を作って読み込み直す。0.39.1 では同じ投稿を同じ値で更新し直していたが、EmDash 1.7.0 では、
+	// 全体を並列に流すと、それでは載らなかった(原因は確かめていない)
+	let post = { id: "", slug: "" };
+	let attempt = 0;
 	await expect(async () => {
-		expect((await api.updateEntry("posts", post.id, { title })).ok()).toBe(true);
+		attempt += 1;
+		const title = `E2E target dashboard ${token} ${attempt}`;
+		post = await api.createPost({ title, slug: `e2e-target-dashboard-${token}-${attempt}` });
 		await page.goto("/_emdash/admin/");
+		const recent = page.getByRole("main").getByRole("link", { name: title });
 		await expect(recent).toBeVisible({ timeout: 3_000 });
+		await expect(recent).toHaveAttribute("href", `/_emdash/admin/content/posts/${post.id}`);
+		await recent.click();
 	}).toPass({ timeout: 30_000 });
-	await expect(recent).toHaveAttribute("href", `/_emdash/admin/content/posts/${post.id}`);
-	await recent.click();
 	await expect(page).toHaveURL(new RegExp(`/_emdash/admin/content/posts/${post.id}$`));
 	await waitForEditor(page);
 	expect(await uploadToBothFields(page)).toEqual([
