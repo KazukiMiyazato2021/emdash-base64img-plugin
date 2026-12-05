@@ -198,6 +198,8 @@ test.describe("一覧の一括操作と参照元の記録", () => {
 				new URL(response.url()).pathname === `/_emdash/api/content/posts/${copyId}/publish`,
 		);
 		await page.getByRole("button", { name: "公開", exact: true }).click();
+		// EmDash 1.7.0 では、一括公開に確認のダイアログが出る
+		await page.getByRole("dialog").getByRole("button", { name: "公開", exact: true }).click();
 		expect((await published).status()).toBe(200);
 		await expect.poll(ownersOf, { timeout: 20_000 }).toEqual([original.id, copyId].toSorted());
 	});

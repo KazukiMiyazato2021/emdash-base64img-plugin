@@ -12,6 +12,7 @@ import {
 	openNewPost,
 	openPost,
 	recordUploads,
+	saveButton,
 } from "./support/admin";
 import { fixture } from "./support/env";
 import { ACCEPTED, createDataTransfer, galleryImage } from "./support/images";
@@ -103,8 +104,8 @@ test.describe("単一画像の widget", () => {
 		await expect(cover.alt).toHaveValue("前の代替テキスト");
 		await expect(cover.preview).toHaveAttribute("width", String(ref.width));
 		await expect(cover.error).toHaveCount(0);
-		// 値は変わらない(保存済みのまま)
-		await expect(page.getByRole("button", { name: "保存済み" })).toBeDisabled();
+		// 値は変わらない(保存するものが無いので、保存のボタンは出ない)
+		await expect(saveButton(page)).toHaveCount(0);
 		uploads.release();
 	});
 

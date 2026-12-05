@@ -41,7 +41,7 @@ describe("hasClassSelector(管理画面の CSS)", () => {
 		expect(hasClassSelector(ADMIN_CSS, name)).toBe(true);
 	});
 
-	it.each(["max-h-24", "bg-red-517", "w-1/2", "disabled:text-kumo-disabled"])(
+	it.each(["max-h-24", "bg-red-517", "w-1/2", "disabled:text-kumo-default"])(
 		"%s は無い",
 		(name) => {
 			expect(hasClassSelector(ADMIN_CSS, name)).toBe(false);
@@ -117,12 +117,12 @@ describe("findMissingClasses", () => {
 	});
 
 	it("CSS に無くても、Kumo が自分で付けるクラス(ソースに無い)は返さない", () => {
-		const root = element(`<input class="disabled:text-kumo-disabled" />`);
+		const root = element(`<input class="disabled:text-kumo-default" />`);
 
 		expect(findMissingClasses(root, new Set())).toEqual({ fromSource: [], unknown: [] });
 		// 同じクラスでも、自分のソースに書いたなら fromSource
-		expect(findMissingClasses(root, new Set(["disabled:text-kumo-disabled"]))).toEqual({
-			fromSource: ["disabled:text-kumo-disabled"],
+		expect(findMissingClasses(root, new Set(["disabled:text-kumo-default"]))).toEqual({
+			fromSource: ["disabled:text-kumo-default"],
 			unknown: [],
 		});
 	});

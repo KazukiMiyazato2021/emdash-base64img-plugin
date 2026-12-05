@@ -8,10 +8,10 @@ tags:
   - plugin
   - spec
   - webp
-status: 実装済み(v0.1.0)
+status: 実装済み(v0.2.0)
 created: 2026-09-23
-updated: 2026-09-24
-emdash-version: 0.39.1
+updated: 2026-12-05
+emdash-version: 1.7.0
 plugin-id: base64-image
 package: emdash-plugin-base64-image
 ---
@@ -84,7 +84,8 @@ package: emdash-plugin-base64-image
 ### 2.1 想定する環境
 
 - Cloudflare Workers Free + D1 Free。storage(R2)は使わない。
-- EmDash 0.39.1(1.0 前のため、マイナーバージョンでも破壊的変更がありうる)。
+- EmDash 1.7.0(v0.2.0 から。2026-12-05、[[T35-emdash-1-7|T35]])。v0.1.0 は 0.39.1 が対象(1.0 前のため、マイナーバージョンでも破壊的変更がありえた)。
+  - この仕様書の `references/emdash/` のファイルパスと行番号、「0.39.1 では」と書いた EmDash の内部の説明は、0.39.1 のときに読んだもの。1.7.0 では、型検査・unit test・E2E が通ることで確かめていて、ソースは読み直していない。1.7.0 で変わった点は [[emdash-admin-save-flow]] にまとめた。
   - 最初は 0.38.0 を想定していた。npm の 0.38.0 には、このプラグインが使う capability(`schema:read` / `content:publish` / `content:revisions:read`)が無い(実測)。そのため、それらが入った 0.39.x を対象にした(2026-09-24、利用者の判断。[[T01-2-emdash-0-39|T01-2]])。
 - 管理画面を操作するブラウザは Chrome / Edge / Firefox。**Safari は対象外。**
 
@@ -101,6 +102,7 @@ package: emdash-plugin-base64-image
 | D1 の 1 日の行の読み書き(Free) | 読み 500 万行 / 日、書き 10 万行 / 日。2026-09-01 からは、超えると UTC の 0 時までクエリが失敗する | 公式ドキュメントのみ |
 | D1 の DB サイズ(Free) | 500MB / DB、5GB / アカウント | 公式ドキュメントのみ |
 | D1 の1行・1値のサイズ | 2MB | 公式ドキュメントのみ |
+| D1 のクエリ結果のサイズ | 50MB(2026-11-04 から。超えるとクエリが失敗する)。このプラグインの 1 クエリは、最大の設定でも約 25MB(サイトの描画: 50 件 × 500,000 バイト)。標準の `b64_images` の一覧(1 ページ 100 件)は、最大の設定だと超えうる | 公式ドキュメントのみ(1 クエリの量は推測のみ) |
 | D1 の SQL 文の長さ | 100KB | 公式ドキュメントのみ |
 | D1 のバインド変数 | 100 / クエリ | 公式ドキュメントのみ |
 | D1 Time Travel(Free) | 7日 | 公式ドキュメントのみ |
@@ -687,10 +689,11 @@ export default defineConfig({
   - ビルドがないので、git 依存でインストールするたびに `prepare` でビルドが走ることもない。npm 12 は依存の install スクリプト(git 依存の `prepare` を含む)を既定で止めるので、`prepare` でビルドする配布にすると、利用者に許可の設定が要る。根拠: 実測のみ([[npm12-git-dependency-policy]])
   - git 依存で入れたサイトで、Node アダプター(`astro dev` / `astro build` / `astro preview`)と Cloudflare アダプター(`astro build` + `wrangler dev`、`astro dev`)のすべてで、サーバー側・サイト側・管理画面の入口を読み込めた。Vite は `.ts` / `.tsx` の入口を外部化せずに変換する。根拠: 実測+公式ドキュメント([[T07-spike-git-dependency#結果|T07]]、[[git-dependency-ts-source]])
   - 利用者のサイトの `tsc` は、プラグインの `src` を利用者の設定で型チェックする(`astro check` はしない)。緩い設定(`strict: false`、lib が ES2022)と厳しい設定(`exactOptionalPropertyTypes` など)の代わりの tsconfig で、`npm run typecheck` のたびに確かめる([[T04-1-consumer-typecheck|T04-1]])。
-- peer dependency: `emdash: "^0.39.0"`(`>=0.39.0 <0.40.0`)、`react`、`@cloudflare/kumo`、`@emdash-cms/admin`
+- peer dependency: `emdash: "^1.7.0"`(v0.1.0 は `^0.39.0`)、`react`、`@cloudflare/kumo`、`@emdash-cms/admin`
   - EmDash のマイナーバージョンが上がるたびに動作を確認し、範囲を広げる。
   - 範囲([[T01-scaffold]] で決め、[[T01-2-emdash-0-39|T01-2]] で 0.39 に変更): `@emdash-cms/admin: "^0.39.0"`、`@cloudflare/kumo: "2.6.0"`(`@emdash-cms/admin` 0.39.1 の依存と同じ版に固定)、`react: "^18.0.0 || ^19.0.0"`(`@emdash-cms/admin` 0.39.1 の peer と同じ)。開発には `emdash` / `@emdash-cms/admin` の 0.39.1 を使う。
-- dependency: `zod: "^4.5.4"`(`emdash` 0.39.1 が依存する 4.5.4 と同じ版を使う)。
+  - v0.2.0 の範囲([[T35-emdash-1-7|T35]]): `@emdash-cms/admin: "^1.7.0"`、`@cloudflare/kumo: "2.19.0"`(`@emdash-cms/admin` 1.7.0 の依存と同じ版に固定)、`react` は同じ。開発には `emdash` / `@emdash-cms/admin` / `@emdash-cms/cloudflare` の 1.7.0 を使う。0.39 系と 1.7 系は Kumo の版が違うので、1 つの範囲にはまとめない。
+- dependency: `zod: "^4.6.7"`(`emdash` 1.7.0 が依存する 4.6.7 と同じ版を使う。v0.1.0 は `^4.5.4`)。
 - GitHub リポジトリを非公開にする場合、サイトのビルド環境(Cloudflare Workers Builds など)に、そのリポジトリを読むためのトークンが必要になる。
 
 ## 15. リポジトリ構成・ツール・テスト
@@ -760,7 +763,7 @@ export default defineConfig({
 | アニメーション | GIF・アニメーション WebP・APNG は、最初のフレームの静止画になる。アニメーションが消える注意書きは GIF だけに出す([[#6.5 入力形式と上限(Q8)\|6.5]]) |
 | Firefox でのデコード | Firefox 155 は、デコードの間(6,400 万画素の JPEG で 78〜92ms)画面を止め、その間の中断はデコードが終わってから届く。途中で切れた JPEG・PNG は、欠けた部分を白・透明にしてデコードする(検出しない)。libheif で作ったグリッドの AVIF はデコードできない(`INPUT_DECODE_FAILED`)([[T12-input-decode#結果\|T12]]) |
 | 編集ロック | plugin widget には `readOnly` が渡らない(EmDash 側の制約)。編集ロックは、EmDash がフィールドを包む `<fieldset disabled>` に頼っている(ボタンと入力欄はブラウザが無効にし、枠へのドロップは widget が受け付けない。[[#11.1 共通方針\|11.1]])。EmDash の版が変わったら、実際の管理画面で確かめ直す。根拠: 実測+公式ドキュメント([[emdash-plugin-field-widget]]) |
-| 処理中の保存 | 画像の処理中に「Save」を押すと、保存の要求を送ってから応答が届くまでに widget が値に加えた画像が、フォームから外れる。EmDash が手動の保存の応答でフォームの値を置き換えるため(自動保存では置き換えない)。外れた画像のエントリは残る。アップロードのときに参照元が記録されているので、画像管理ページでは「参照元から外された」(`detached`)として出る。新規作成の最初の保存では、widget が作り直され、処理中のアップロードは中断され、残りのファイルは処理されない。どちらも知らせは出ない(E2E で実測。両方のブラウザ。[[T31-e2e#確かめたこと\|T31]])。根拠: 実測+公式ドキュメント(ギャラリーで 4 枚 → 1〜2 枚。[[gallery-widget-reorder-focus#4. 処理中に「Save」を押したとき(EmDash の挙動)]])。処理中は、両方の widget が進捗の行の下に「処理が終わってから保存してください。」と出す(11.1)。案内だけで、保存は止めない([[T28-2-save-hint-alt-width#結果\|T28-2]]) |
+| 処理中の保存 | **EmDash 1.7.0(v0.2.0)**: 新規作成の最初の保存では、widget が作り直され、処理中のアップロードは中断され、残りのファイルは処理されない(知らせは出ない)。既存の投稿では、保存の要求を送ってから応答が届くまでに widget が値に加えた画像は、応答のあともフォームに残り、次の自動保存で保存される(E2E で実測。両方のブラウザ。[[emdash-admin-save-flow]])。処理中の案内(11.1)は、新規作成のために残している。根拠: 実測のみ。**以下は 0.39.1(v0.1.0)のときの記述**: 画像の処理中に「Save」を押すと、保存の要求を送ってから応答が届くまでに widget が値に加えた画像が、フォームから外れる。EmDash が手動の保存の応答でフォームの値を置き換えるため(自動保存では置き換えない)。外れた画像のエントリは残る。アップロードのときに参照元が記録されているので、画像管理ページでは「参照元から外された」(`detached`)として出る。新規作成の最初の保存では、widget が作り直され、処理中のアップロードは中断され、残りのファイルは処理されない。どちらも知らせは出ない(E2E で実測。両方のブラウザ。[[T31-e2e#確かめたこと\|T31]])。根拠: 実測+公式ドキュメント(ギャラリーで 4 枚 → 1〜2 枚。[[gallery-widget-reorder-focus#4. 処理中に「Save」を押したとき(EmDash の挙動)]])。処理中は、両方の widget が進捗の行の下に「処理が終わってから保存してください。」と出す(11.1)。案内だけで、保存は止めない([[T28-2-save-hint-alt-width#結果\|T28-2]]) |
 | 必須のギャラリー | 必須(`required`)のギャラリーでも、画像を全部消した `[]` のまま保存できる。EmDash の必須の確認は、値なし・`null`・空文字だけを拒否するため(単一画像の `null` は拒否される)。根拠: 公式ドキュメントのみ(`packages/core/src/api/handlers/validation.ts:196-221`。[[T28-gallery-widget#未解決・サブタスクの候補\|T28]]) |
 | `b64_images` の無いサイト | サイトの seed に `b64_images` が無いと、編集者は最初のアップロードで初めて知る(widget がファイルの処理のあとに「画像を保存するコレクション b64_images がありません。サイトの設定を確認してください。」を出し、値は変えない)。サイトを作る人は、サーバーのログで直し方を知る。先に知らせる表示は作らない。根拠: 実測のみ([[emdash-admin-entry-assembly#5. b64_images の無いサイト]]、[[T30-admin-entry#b64_images の無いサイト(検討の結果)\|T30]]) |
 | 画像管理ページの表示 | サイドバーのプラグインのページの項目は、ロールで絞られない(閲覧者にも出る)。閲覧者が開くと、一覧は 403 になり、ページは「寄稿者以上」と示す。根拠: 実測+公式ドキュメント([[emdash-admin-plugin-pages]]) |
@@ -817,6 +820,7 @@ export default defineConfig({
 | Q14 | 構成とテスト | [[#15. リポジトリ構成・ツール・テスト]] のとおり | — |
 | — | 対象の EmDash の版(2026-09-24) | 0.39.1(peer は `^0.39.0`)。公開から 3 日未満だったので、`~/.npmrc` の `min-release-age` の例外として入れた | npm の 0.38.0 には必要な capability が無い(実測)。0.39.x にはある(公式ドキュメントのみ)。利用者の選択([[T01-2-emdash-0-39\|T01-2]]) |
 | — | サイト側の API の形(2026-09-24) | `resolveBase64Images(refs)` の結果から、参照を渡して `get(ref)` で引く(ID では引かない) | alt は参照ごとに持つので、ID だけでは alt が決まらない([[T15-site-resolve\|T15]]) |
+| — | EmDash 1.7 系への対応(2026-12-05) | v0.2.0 で、対象を 1.7.0 にした(peer は `emdash` と `@emdash-cms/admin` が `^1.7.0`、`@cloudflare/kumo` が `2.19.0`)。0.39 系は v0.1.0 を使う | 1.7.0 で型検査・unit test・E2E が通る(実測のみ)。プラグイン本体の動作の変更は不要だった。Kumo の版が違うので、両方を 1 つの範囲にはしない([[T35-emdash-1-7\|T35]]) |
 
 ---
 

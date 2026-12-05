@@ -386,6 +386,7 @@ flowchart LR
 | [[T33-1-handoff-readme\|T33-1]] | T33 の結果(README)を後続タスクのノートに反映する(サブタスク) | ドキュメント | 6 | [[T33-readme\|T33]] | `tasks/T34` |
 | [[T34-release\|T34]] | v0.1.0 をリリースする | リリース | 7 | [[T31-e2e\|T31]]、[[T32-cloudflare-check\|T32]]、[[T33-readme\|T33]] | `package.json`(version)<br>`src/server/plugin.ts`(PLUGIN_VERSION)<br>`tests/package-exports.test.ts`<br>`plans/base64-image-plugin-spec.md`(status) |
 | [[T34-1-publish-and-install-check\|T34-1]] | v0.1.0 を GitHub に push し、GitHub の URL でインストールして確かめる(サブタスク) | リリース | 7 | [[T34-release\|T34]] | `README.md`(インストールの節) |
+| [[T35-emdash-1-7\|T35]] | EmDash 1.7.0 に対応する(v0.2.0) | 実装 | 8 | [[T34-release\|T34]] | `package.json`<br>`playground/package.json`<br>`e2e/**`<br>`tests/admin/*`<br>`README.md`<br>`plans/base64-image-plugin-spec.md` ほか |
 
 ## 状態の一覧(Dataview プラグインがある場合)
 
