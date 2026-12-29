@@ -57,7 +57,7 @@ npm run dev -w playground -- logs      # ログ(playground/.astro/dev.log)
 http://localhost:4402/_emdash/api/setup/dev-bypass?redirect=/_emdash/admin
 ```
 
-- 開発サーバーのときだけ使える(`npm run preview` では 403)。
+- 開発サーバーのときだけ使える(`npm run preview` など、ビルドしたサイトでは 404。EmDash 1.7 までは 403)。
 - 初めてのときは、マイグレーション・seed の適用・管理者の作成もまとめて行う。「Welcome to EmDash, Dev!」のダイアログが出たら「Get Started」で閉じる。
 - ログインのセッションは `playground/node_modules/.astro/sessions` に保存される。データベースを消したあとは、もう一度この URL を開く。
 - この URL は、開くたびに seed を適用し直す。seed にあるコレクションを管理画面で消すと、`COLLECTION_EXISTS` で 500 になる(EmDash 0.39.1 の動き)。seed からそのコレクションを外して起動し直すか、先にログインした cookie を使い回す([[image-management-routes]])。
@@ -179,7 +179,7 @@ node playground/scripts/create-sample-posts.ts --base http://localhost:8732 --to
 ```
 
 - サイト: `http://localhost:8732/`、管理画面: `http://localhost:8732/_emdash/admin`。`npm run dev:cloudflare -w playground -- --port 4432` の開発サーバーでも、サイトと管理画面を使える(開発用ログインも使える)。
-- `wrangler dev`(`preview:cloudflare`)は本番のビルドを動かすので、**開発用ログインは 403** になる。先に開発サーバーでログインしておく。D1 とセッション(KV)のローカルの状態は、開発サーバーと `wrangler dev` で同じもの(`playground/.wrangler/state/v3`)を使うので、同じブラウザの `localhost` ならログインしたまま開ける。`localhost` と `127.0.0.1` は混ぜない(Cookie が別になる)。
+- `wrangler dev`(`preview:cloudflare`)は本番のビルドを動かすので、**開発用ログインは 404** になる(EmDash 1.7 までは 403)。先に開発サーバーでログインしておく。D1 とセッション(KV)のローカルの状態は、開発サーバーと `wrangler dev` で同じもの(`playground/.wrangler/state/v3`)を使うので、同じブラウザの `localhost` ならログインしたまま開ける。`localhost` と `127.0.0.1` は混ぜない(Cookie が別になる)。
 - 開発用ログインの `?token=1` で作った API トークンは `admin` スコープを持つ。管理画面の「設定 → API トークン」(`/_emdash/admin/settings/api-tokens`)で作ってもよい。
 - ポートは、チームの決まり(`4400 + タスク番号`・`8700 + 番号`・`9300 + 番号`)に合わせる。上の例は T32 のもの。
 - ビルドの出力は Node 用と同じ `playground/dist/`。`npm run verify` などで Node 用にビルドしたあとは、`npm run build:cloudflare -w playground` でビルドし直してから `preview:cloudflare` を動かす(逆に、Node の `npm run preview` の前は `npm run build -w playground`)。

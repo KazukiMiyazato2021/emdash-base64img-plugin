@@ -8,10 +8,10 @@ tags:
   - plugin
   - spec
   - webp
-status: 実装済み(v0.2.0)
+status: 実装済み(v0.3.0)
 created: 2026-09-23
-updated: 2026-12-05
-emdash-version: 1.7.0
+updated: 2026-12-29
+emdash-version: 1.8.0
 plugin-id: base64-image
 package: emdash-plugin-base64-image
 ---
@@ -84,8 +84,8 @@ package: emdash-plugin-base64-image
 ### 2.1 想定する環境
 
 - Cloudflare Workers Free + D1 Free。storage(R2)は使わない。
-- EmDash 1.7.0(v0.2.0 から。2026-12-05、[[T35-emdash-1-7|T35]])。v0.1.0 は 0.39.1 が対象(1.0 前のため、マイナーバージョンでも破壊的変更がありえた)。
-  - この仕様書の `references/emdash/` のファイルパスと行番号、「0.39.1 では」と書いた EmDash の内部の説明は、0.39.1 のときに読んだもの。1.7.0 では、型検査・unit test・E2E が通ることで確かめていて、ソースは読み直していない。1.7.0 で変わった点は [[emdash-admin-save-flow]] にまとめた。
+- EmDash 1.8.0(v0.3.0 から。2026-12-29、[[T36-emdash-1-8|T36]])。v0.2.0 は 1.7.0([[T35-emdash-1-7|T35]])、v0.1.0 は 0.39.1 が対象(1.0 前のため、マイナーバージョンでも破壊的変更がありえた)。
+  - この仕様書の `references/emdash/` のファイルパスと行番号、「0.39.1 では」と書いた EmDash の内部の説明は、0.39.1 のときに読んだもの。1.7.0 では、型検査・unit test・E2E が通ることで確かめていて、ソースは読み直していない。1.7.0 で変わった点は [[emdash-admin-save-flow]]、1.8.0 で変わった点は [[emdash-1-8-upgrade]] にまとめた。
   - 最初は 0.38.0 を想定していた。npm の 0.38.0 には、このプラグインが使う capability(`schema:read` / `content:publish` / `content:revisions:read`)が無い(実測)。そのため、それらが入った 0.39.x を対象にした(2026-09-24、利用者の判断。[[T01-2-emdash-0-39|T01-2]])。
 - 管理画面を操作するブラウザは Chrome / Edge / Firefox。**Safari は対象外。**
 
@@ -689,11 +689,12 @@ export default defineConfig({
   - ビルドがないので、git 依存でインストールするたびに `prepare` でビルドが走ることもない。npm 12 は依存の install スクリプト(git 依存の `prepare` を含む)を既定で止めるので、`prepare` でビルドする配布にすると、利用者に許可の設定が要る。根拠: 実測のみ([[npm12-git-dependency-policy]])
   - git 依存で入れたサイトで、Node アダプター(`astro dev` / `astro build` / `astro preview`)と Cloudflare アダプター(`astro build` + `wrangler dev`、`astro dev`)のすべてで、サーバー側・サイト側・管理画面の入口を読み込めた。Vite は `.ts` / `.tsx` の入口を外部化せずに変換する。根拠: 実測+公式ドキュメント([[T07-spike-git-dependency#結果|T07]]、[[git-dependency-ts-source]])
   - 利用者のサイトの `tsc` は、プラグインの `src` を利用者の設定で型チェックする(`astro check` はしない)。緩い設定(`strict: false`、lib が ES2022)と厳しい設定(`exactOptionalPropertyTypes` など)の代わりの tsconfig で、`npm run typecheck` のたびに確かめる([[T04-1-consumer-typecheck|T04-1]])。
-- peer dependency: `emdash: "^1.7.0"`(v0.1.0 は `^0.39.0`)、`react`、`@cloudflare/kumo`、`@emdash-cms/admin`
+- peer dependency: `emdash: "^1.8.0"`(v0.2.0 は `^1.7.0`、v0.1.0 は `^0.39.0`)、`react`、`@cloudflare/kumo`、`@emdash-cms/admin`
   - EmDash のマイナーバージョンが上がるたびに動作を確認し、範囲を広げる。
   - 範囲([[T01-scaffold]] で決め、[[T01-2-emdash-0-39|T01-2]] で 0.39 に変更): `@emdash-cms/admin: "^0.39.0"`、`@cloudflare/kumo: "2.6.0"`(`@emdash-cms/admin` 0.39.1 の依存と同じ版に固定)、`react: "^18.0.0 || ^19.0.0"`(`@emdash-cms/admin` 0.39.1 の peer と同じ)。開発には `emdash` / `@emdash-cms/admin` の 0.39.1 を使う。
   - v0.2.0 の範囲([[T35-emdash-1-7|T35]]): `@emdash-cms/admin: "^1.7.0"`、`@cloudflare/kumo: "2.19.0"`(`@emdash-cms/admin` 1.7.0 の依存と同じ版に固定)、`react` は同じ。開発には `emdash` / `@emdash-cms/admin` / `@emdash-cms/cloudflare` の 1.7.0 を使う。0.39 系と 1.7 系は Kumo の版が違うので、1 つの範囲にはまとめない。
-- dependency: `zod: "^4.6.7"`(`emdash` 1.7.0 が依存する 4.6.7 と同じ版を使う。v0.1.0 は `^4.5.4`)。
+  - v0.3.0 の範囲([[T36-emdash-1-8|T36]]): `@emdash-cms/admin: "^1.8.0"`。`@cloudflare/kumo` と `react` は v0.2.0 と同じ(`@emdash-cms/admin` 1.8.0 も Kumo 2.19.0 に依存する)。開発には `emdash` / `@emdash-cms/admin` / `@emdash-cms/cloudflare` の 1.8.0 を使う。
+- dependency: `zod: "^4.6.7"`(`emdash` 1.8.0 が依存する 4.6.7 と同じ版を使う。v0.1.0 は `^4.5.4`)。
 - GitHub リポジトリを非公開にする場合、サイトのビルド環境(Cloudflare Workers Builds など)に、そのリポジトリを読むためのトークンが必要になる。
 
 ## 15. リポジトリ構成・ツール・テスト
@@ -821,6 +822,7 @@ export default defineConfig({
 | — | 対象の EmDash の版(2026-09-24) | 0.39.1(peer は `^0.39.0`)。公開から 3 日未満だったので、`~/.npmrc` の `min-release-age` の例外として入れた | npm の 0.38.0 には必要な capability が無い(実測)。0.39.x にはある(公式ドキュメントのみ)。利用者の選択([[T01-2-emdash-0-39\|T01-2]]) |
 | — | サイト側の API の形(2026-09-24) | `resolveBase64Images(refs)` の結果から、参照を渡して `get(ref)` で引く(ID では引かない) | alt は参照ごとに持つので、ID だけでは alt が決まらない([[T15-site-resolve\|T15]]) |
 | — | EmDash 1.7 系への対応(2026-12-05) | v0.2.0 で、対象を 1.7.0 にした(peer は `emdash` と `@emdash-cms/admin` が `^1.7.0`、`@cloudflare/kumo` が `2.19.0`)。0.39 系は v0.1.0 を使う | 1.7.0 で型検査・unit test・E2E が通る(実測のみ)。プラグイン本体の動作の変更は不要だった。Kumo の版が違うので、両方を 1 つの範囲にはしない([[T35-emdash-1-7\|T35]]) |
+| — | EmDash 1.8 系への対応(2026-12-29) | v0.3.0 で、対象を 1.8.0 にした(peer は `emdash` と `@emdash-cms/admin` が `^1.8.0`)。1.7 系は v0.2.0 を使う | プラグイン本体の動作の変更は不要だった。1.8.0 の hook の型に合わせて `content:beforeSave` の引数の型を書いた。確かめたのは 1.8.0 だけなので、peer の下限も 1.8.0 にした([[T36-emdash-1-8\|T36]]) |
 
 ---
 
