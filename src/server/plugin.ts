@@ -45,7 +45,7 @@ import { uploadRoute } from "./routes/upload";
 // ---------------------------------------------------------------------------
 
 /** プラグインの版(semver)。descriptor(`src/index.ts`)と `definePlugin` で同じ値を使う。`package.json` の `version` と揃える(tests/package-exports.test.ts) */
-export const PLUGIN_VERSION = "0.2.0";
+export const PLUGIN_VERSION = "0.3.0";
 
 /** パッケージ名(`package.json` の `name`)。descriptor の `entrypoint` になる */
 export const PACKAGE_NAME = "emdash-plugin-base64-image";
@@ -235,7 +235,9 @@ export function createBase64ImagePlugin(): ResolvedPlugin<ReturnType<typeof plug
 			// errorPolicy は書かない(既定の "abort")。priority は既定より後
 			"content:beforeSave": {
 				priority: BEFORE_SAVE_HOOK_PRIORITY,
-				handler: async (event, ctx) => {
+				// event の型を書く: EmDash 1.8.0 の event の型は、利用者の設定が `strict: false` だと、すべてのプロパティが
+				// 省略可になり、`validateBeforeSave` に渡せない(tsconfig.consumer-loose.json で確かめている)
+				handler: async (event: ImageEntryHookEvent, ctx) => {
 					// `b64_images` への保存では確かめない。beforeSave はコレクションがあるかを確かめる前に呼ばれ、
 					// 無いときはこのあと EmDash が COLLECTION_NOT_FOUND で止める(アップロードのルートは
 					// IMAGE_COLLECTION_MISSING を返す)。

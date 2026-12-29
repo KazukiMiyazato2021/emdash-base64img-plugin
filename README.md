@@ -1,6 +1,6 @@
 # emdash-plugin-base64-image
 
-[EmDash](https://github.com/emdash-cms/emdash) 1.7 の native プラグイン。画像を WebP の data URL(base64)にして、サイトのデータベース(D1 / SQLite)に保存する。R2 などのオブジェクトストレージを使わずに、投稿に画像を持たせられる。
+[EmDash](https://github.com/emdash-cms/emdash) 1.8 の native プラグイン。画像を WebP の data URL(base64)にして、サイトのデータベース(D1 / SQLite)に保存する。R2 などのオブジェクトストレージを使わずに、投稿に画像を持たせられる。
 
 - 管理画面で選んだ画像を、ブラウザで WebP に圧縮してから保存する(保存する data URL は既定で 100,000 バイト以下)。幅と高さも保存する。
 - 単一画像のフィールド(widget `base64-image:image`)と、ギャラリーのフィールド(widget `base64-image:gallery`)を提供する。
@@ -8,7 +8,7 @@
 - 管理画面のコンテンツの一覧にサムネイルの列を足し、画像を管理するページ(サイドバーの「プラグイン」の「画像」)を足す。
 
 > [!IMPORTANT]
-> - 対象は EmDash 1.7 系(peer は `emdash` の `^1.7.0`)。動作は 1.7.0 で確かめた。EmDash 0.39 系のサイトでは、このプラグインの v0.1.0 を使う。
+> - 対象は EmDash 1.8 系(peer は `emdash` の `^1.8.0`)。動作は 1.8.0 で確かめた。EmDash 1.7 系のサイトでは v0.2.0、0.39 系のサイトでは v0.1.0 を使う。
 > - 管理画面で画像を追加できるブラウザは Chrome / Edge / Firefox。**Safari では追加できない**(canvas で WebP を作れないため)。
 > - npm には公開していない。GitHub のリポジトリから git 依存として入れる。npm 12 では、サイトの `.npmrc` に設定が要る(下の手順 1)。
 
@@ -21,7 +21,7 @@
 
 ## 導入
 
-前提: EmDash 1.7 のサイトがあること(Astro の `output: "server"` と、`src/live.config.ts` の `_emdash` コレクション。EmDash のテンプレートから作ったサイトなら入っている)。コマンドは、サイトのディレクトリで実行する。
+前提: EmDash 1.8 のサイトがあること(Astro の `output: "server"` と、`src/live.config.ts` の `_emdash` コレクション。EmDash のテンプレートから作ったサイトなら入っている)。コマンドは、サイトのディレクトリで実行する。
 
 ### 1. `.npmrc` に `allow-git=root` を書く
 
@@ -40,18 +40,18 @@ allow-git=root
 `#` のあとに、使う版のタグを書く。
 
 ```sh
-npm install "github:KazukiMiyazato2021/emdash-base64img-plugin#v0.2.0"
+npm install "github:KazukiMiyazato2021/emdash-base64img-plugin#v0.3.0"
 ```
 
 - `package.json` の `dependencies` に、この git 依存が入る(パッケージ名は `emdash-plugin-base64-image`)。
 - プラグインは TypeScript のソースのまま配布している(ビルドの手順も install スクリプトも無い)。サイトの Vite がソースを変換する。
-- peer dependency は `emdash`(`^1.7.0`)、`@emdash-cms/admin`(`^1.7.0`)、`@cloudflare/kumo`(`2.19.0`)、`react`(`^18.0.0 || ^19.0.0`)。EmDash 1.7.0 のサイトなら、どれも `emdash` と一緒に入っている。
+- peer dependency は `emdash`(`^1.8.0`)、`@emdash-cms/admin`(`^1.8.0`)、`@cloudflare/kumo`(`2.19.0`)、`react`(`^18.0.0 || ^19.0.0`)。EmDash 1.8.0 のサイトなら、どれも `emdash` と一緒に入っている。
 
 > [!NOTE]
 > npm の `min-release-age`(公開から指定した日数がたっていない版を入れない設定)を使っている場合:
 > - サイトの EmDash の版の公開から、その日数がまだたっていないときは、このコマンドが `ERESOLVE`(`Found: emdash@undefined`)で止まる。プラグインの peer の `emdash` を解決するときに、npm が EmDash の版を選び直すため。
 > - EmDash を入れたときと同じく、このコマンドにも `--min-release-age=0` を付ける。`min-release-age` を緩めたくなければ、代わりに `--force`(peer の食い違いを無視する)でも入る。確かめたときは、どちらでも、増えたのはプラグインだけだった。
-> - 公開日時は `npm view emdash "time[1.7.0]"` で確かめられる(版はサイトの `package.json` の `emdash` に合わせる)。日数がたっていれば、どちらも付けなくてよい。
+> - 公開日時は `npm view emdash "time[1.8.0]"` で確かめられる(版はサイトの `package.json` の `emdash` に合わせる)。日数がたっていれば、どちらも付けなくてよい。
 
 #### 非公開のリポジトリから入れるとき
 
@@ -425,7 +425,7 @@ seed や手での書き換えで、フィールドの値が参照の形になっ
 ### 保存するときの注意
 
 > [!WARNING]
-> **画像の処理中は保存しない。** 処理中は、進捗の下に「処理が終わってから保存してください。」が出る。新規作成の画面で処理中に「下書きを保存」を押すと、widget が作り直され、処理中のアップロードは中断され、残りのファイルは処理されない(知らせは出ない)。新規作成の画面では、処理が終わってから最初の保存をする。既存の投稿では、処理中に「保存」を押しても、そのあとに追加された画像はフォームに残り、次の自動保存で保存される(EmDash 1.7.0。0.39 系では、フォームから外れていた)。
+> **画像の処理中は保存しない。** 処理中は、進捗の下に「処理が終わってから保存してください。」が出る。新規作成の画面で処理中に「下書きを保存」を押すと、widget が作り直され、処理中のアップロードは中断され、残りのファイルは処理されない(知らせは出ない)。新規作成の画面では、処理が終わってから最初の保存をする。既存の投稿では、処理中に「保存」を押しても、そのあとに追加された画像はフォームに残り、次の自動保存で保存される(EmDash 1.7.0 から。0.39 系では、フォームから外れていた)。
 
 - 必須(`required`)のギャラリーでも、画像を全部消した空の配列(`[]`)のまま保存できる(EmDash の必須の確認は、値なし・`null`・空文字だけを拒否する)。単一画像の必須は、画像なし(`null`)を拒否する。
 - 保存が拒否されたときのメッセージは、日本語と英語を並べて出る(サーバーは管理画面の言語を知らないため)。
@@ -494,7 +494,7 @@ curl -X POST "$SITE/_emdash/api/content/b64_images/<画像の ID>/restore" \
 | 症状 | 原因 | 対処 |
 |---|---|---|
 | `npm error code EALLOWGIT` | npm 12 が git 依存を拒否した | 手順 1 の `.npmrc` |
-| `ERESOLVE` と `Found: emdash@undefined` | `min-release-age` が EmDash 1.7 系を外した | 手順 2 の注意 |
+| `ERESOLVE` と `Found: emdash@undefined` | `min-release-age` が EmDash 1.8 系を外した | 手順 2 の注意 |
 | 投稿の編集画面で、画像のフィールドが JSON の入力欄のまま | フィールドの `widget` が無いか違う、またはプラグインが登録されていない | 手順 3・4 |
 | アップロードで「画像を保存するコレクション b64_images がありません。サイトの設定を確認してください。」 | `b64_images` が無い | 下の「b64_images が無いとき」 |
 | 保存で「画像が見つかりません(ID: …)」 | 完全に削除した画像か、seed などアップロード以外で作った画像を参照している | widget の削除ボタンで外し、画像をアップロードし直す |

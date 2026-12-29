@@ -37,11 +37,12 @@ describe("hasClassSelector(管理画面の CSS)", () => {
 		"hover:bg-kumo-tint",
 		"gap-2.5",
 		"max-h-48",
+		"w-1/2",
 	])("%s はある", (name) => {
 		expect(hasClassSelector(ADMIN_CSS, name)).toBe(true);
 	});
 
-	it.each(["max-h-24", "bg-red-517", "w-1/2", "disabled:text-kumo-default"])(
+	it.each(["max-h-24", "bg-red-517", "w-3/7", "disabled:text-kumo-default"])(
 		"%s は無い",
 		(name) => {
 			expect(hasClassSelector(ADMIN_CSS, name)).toBe(false);

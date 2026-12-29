@@ -11,7 +11,7 @@
  *   --trash-cover    最後の投稿のカバー画像をゴミ箱に移す(サイトで「画像が見つかりません」を確かめるため)
  *   --token <値>     開発用ログインの代わりに、API トークン(`ec_pat_…`。`admin` スコープが要る)で API を呼ぶ。
  *                    環境変数 `EMDASH_TOKEN` でも渡せる(EmDash の CLI と同じ名前)。ビルドしたサイト
- *                    (`wrangler dev`・`astro preview`)では開発用ログインが 403 なので、こちらを使う(T32)
+ *                    (`wrangler dev`・`astro preview`)では開発用ログインが使えない(404)ので、こちらを使う(T32)
  *
  * 流れ:
  * 1. 開発用ログイン(dev-bypass)で Cookie を得る。開発サーバー(`astro dev`)でだけ使える。

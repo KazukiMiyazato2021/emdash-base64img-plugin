@@ -114,6 +114,9 @@ test("ダッシュボードの「最近の更新」から開いた編集: ?local
 		const title = `E2E target dashboard ${token} ${attempt}`;
 		post = await api.createPost({ title, slug: `e2e-target-dashboard-${token}-${attempt}` });
 		await page.goto("/_emdash/admin/");
+		// 管理画面の起動が終わるのを待つ。起動の途中で読み込み直すと、モジュールの取得が中断され、
+		// EmDash 1.8.0 は「failed to boot admin interface」を console に出す(遅いマシンの Firefox で起きた)
+		await expect(page.getByRole("heading", { level: 1, name: "ダッシュボード" })).toBeVisible();
 		const recent = page.getByRole("main").getByRole("link", { name: title });
 		await expect(recent).toBeVisible({ timeout: 3_000 });
 		await expect(recent).toHaveAttribute("href", `/_emdash/admin/content/posts/${post.id}`);
